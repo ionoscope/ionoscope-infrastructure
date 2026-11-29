@@ -13,8 +13,11 @@ Compose environment if port 80 is occupied. Check `/health` and `/docs` on
 that address. The live collector needs outbound internet access and publishes
 forecasts once it has collected and prepared qualifying observations.
 The bundle includes the built frontend and both frozen model artifacts.
-It starts with an empty forecast archive. LLM explanations require provider
-settings and are optional.
+It starts with an empty forecast archive. The bundle includes the LLM service
+without provider keys: explanations use deterministic templates and make no paid
+requests. The service has no published port and runs only on the internal network.
+Provider keys and local `.env` files are excluded from the sources and images.
+The production frontend enables the explanation cards.
 
 For startup diagnostics run `docker compose ps` and
 `docker compose logs --tail=100 data-update-worker forecast-refresh-worker`.
@@ -77,3 +80,20 @@ Watchtower replaces images, not the Compose file. When a change adds or
 removes services, volumes or settings, copy the new `compose.yml` into the
 installation directory and run `docker compose up -d` once. Check progress with
 `docker compose logs --tail=50 watchtower`.
+
+## November 2026 service update
+
+This release adds independent station publication, observations even without a
+ready forecast, role profiles, dataset explanations, current space-weather context
+and the official ITU P.533 monthly path model. The API image builds the pinned ITU
+sources and includes their verified coefficient files.
+
+Copy the new Compose file from the release bundle before starting this version:
+it adds the private `llm-service` and its API health dependency. Watchtower alone
+cannot add that service. No provider key is needed. The gateway applies the same
+explanation rate limit to `/api/v1/explain` and `/api/v1/explain/dataset`.
+
+CI validates the Compose files, tests each service, builds all images and checks
+that the LLM starts without a key and returns a template explanation before
+publishing the bundle and GHCR images. Source revisions remain explicitly pinned
+in `publish-review.yml`; source pushes require a reviewed pin update for release.

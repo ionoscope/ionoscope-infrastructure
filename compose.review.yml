@@ -126,6 +126,22 @@ services:
     networks:
       - backend
 
+  llm-service:
+    image: ghcr.io/ionoscope/ionoscope-infrastructure/llm:review-v1
+    labels: *autoupdate
+    restart: unless-stopped
+    environment:
+      LLM_PROVIDER: polza
+      POLZA_API_KEY: ""
+      DEEPSEEK_API_KEY: ""
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8003/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+    networks:
+      - backend
+
   api:
     image: ghcr.io/ionoscope/ionoscope-infrastructure/api:review-v1
     labels: *autoupdate
@@ -133,6 +149,7 @@ services:
     environment:
       IONOSCOPE_CORS_ORIGINS: ${IONOSCOPE_CORS_ORIGINS:-http://localhost:4200}
       IONOSCOPE_HISTORY_HOURS: ${IONOSCOPE_HISTORY_HOURS:-24}
+      IONOSCOPE_LLM_SERVICE_URL: http://llm-service:8003
       IONOSCOPE_LLM_URL: ${IONOSCOPE_LLM_URL:-}
       IONOSCOPE_LLM_MODEL: ${IONOSCOPE_LLM_MODEL:-}
       IONOSCOPE_LLM_API_KEY: ${IONOSCOPE_LLM_API_KEY:-}
@@ -149,6 +166,8 @@ services:
       - forecast_cache:/app/forecast_cache
       - ml_shadow:/app/shadow_data:ro
     depends_on:
+      llm-service:
+        condition: service_healthy
       data-api:
         condition: service_healthy
       ml-service:

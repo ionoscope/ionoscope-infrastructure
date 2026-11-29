@@ -16,7 +16,8 @@ permissions:
   packages: write
 jobs:
   publish:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
     env:
       IMAGE_ROOT: ghcr.io/ionoscope/ionoscope-infrastructure
       VERSION: review-v1
@@ -30,17 +31,19 @@ jobs:
         run: |
           set -euo pipefail
           git clone https://github.com/ionoscope/ionoscope-api.git api
-          git -C api checkout 5ddff17af67c73bc39b0823e1d019e4b48348458
+          git -C api checkout f7d1bfb7f4d57a88a08de5ad798bf2a00037913c
           git clone https://github.com/ionoscope/ionoscope-data.git data
-          git -C data checkout 56d5b367f23f94076036530abee3cf4cf694457d
+          git -C data checkout cd2f3271c0e460eb6b158c8dd45a3fb7e6e3a54d
           git clone https://github.com/ionoscope/ionoscope-ml-service.git ml
           git -C ml checkout fe1f7623be1ed9bb83c68fe4c05daf0e13d55388
           git clone https://github.com/ionoscope/ionoscope-frontend.git frontend
-          git -C frontend checkout ffb1a35a116ad36cc18f879ee2c92203a37acbcd
+          git -C frontend checkout f68f068d29d6bf6e98f6268861309630ea306e24
+          git clone https://github.com/ionoscope/ionoscope-llm-service.git llm
+          git -C llm checkout 34f7133cc9e8013e302113bdecd04a5cddf78ba1
       - name: Build images
         run: |
           set -euo pipefail
-          for service in api data ml; do
+          for service in api data ml llm; do
             docker build --label org.opencontainers.image.source=https://github.com/ionoscope/ionoscope-infrastructure -t "$IMAGE_ROOT/$service:$VERSION" "$service"
           done
           mkdir -p model-context/production_models model-context/candidate frontend-context
@@ -62,6 +65,8 @@ jobs:
           set -euo pipefail
           trap 'docker compose -f compose.review.yml down -v' EXIT
           IONOSCOPE_HTTP_PORT=8080 docker compose -f compose.review.yml up -d --wait --wait-timeout 180 --pull never
+          docker compose -f compose.review.yml exec -T llm-service python -c "import json, urllib.request; status=json.load(urllib.request.urlopen('http://127.0.0.1:8003/health')); assert status['status']=='ok' and status['provider_configured'] is False"
+          docker compose -f compose.review.yml exec -T llm-service python -c "import sys,json,urllib.request; payload=json.load(sys.stdin); request=urllib.request.Request('http://127.0.0.1:8003/v1/explain',data=json.dumps(payload).encode(),headers={'Content-Type':'application/json'}); assert json.load(urllib.request.urlopen(request))['source']=='template'" < llm/examples/forecast.json
           curl -fsS http://localhost:8080/health
           curl -fsS http://localhost:8080/ | grep -q '<app-root'
           docker compose -f compose.review.yml exec -T ml-service python -c "import json, urllib.request; assert json.load(urllib.request.urlopen('http://127.0.0.1:8002/api/v1/model-info'))['artifact_loaded']"
@@ -83,6 +88,6 @@ jobs:
         run: |
           set -euo pipefail
           echo "$GH_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-          for service in api data ml frontend gateway; do
+          for service in api data ml llm frontend gateway; do
             docker push "$IMAGE_ROOT/$service:$VERSION"
           done

@@ -1,0 +1,22 @@
+# Apply together with docker-compose.dev.yml. No keys are passed to the main API/browser.
+services:
+  llm-service:
+    image: ionoscope-llm-service:dev
+    build:
+      context: ../ionoscope-llm-service
+    restart: unless-stopped
+    env_file:
+      - path: ../ionoscope-llm-service/.env
+        required: false
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8003/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  api:
+    environment:
+      IONOSCOPE_LLM_SERVICE_URL: http://llm-service:8003
+      IONOSCOPE_LLM_TIMEOUT_SECONDS: "45"
+    depends_on:
+      llm-service:
+        condition: service_healthy

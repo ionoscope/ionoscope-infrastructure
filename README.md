@@ -137,7 +137,7 @@ it does not fetch the full station form in each foreground cycle. Missing or
 stale catalog hints cannot authorize serving an old forecast. On a fresh install,
 live updates retry while discovery publishes its first eligible candidates.
 A station qualifies only
-with a finite foF2 in 0.5–25 MHz, CS >= 50, measured in a completed interval and
+with a finite foF2 in 0.5вЂ“25 MHz, CS >= 50, measured in a completed interval and
 no more than 60 minutes old. New stations also require coordinates from the GIRO
 response. The merged metadata is persisted without modifying the source catalog.
 Only qualifying stations enter full collection; at most four GIRO requests run
@@ -162,15 +162,13 @@ Network priority is released before CPU-only feature preparation, so discovery
 can make progress while features and forecasts are being calculated. The last
 completed cycle's duration is recorded as `duration_seconds`; `started_at` and
 `phase` describe the current cycle.
-The main forecast station list omits inactive entries. A direct forecast request
+The station catalog retains inactive entries so their observations and archive remain accessible. A direct forecast request
 for an inactive station returns 503 even if its previous cache is still present.
 An activity check expires after 30 minutes without a new scan, and observation
 age is re-evaluated on every request. Failed preparation is not advertised as
 available data. This verifies operational data availability, not per-station
 forecast accuracy; model quality must be evaluated separately.
-The forecast list additionally requires prepared features whose 15-minute forecast
-target has not passed. An operational station with delayed data can remain in
-the audit while being omitted from the list of currently available forecasts.
+The catalog reports forecast availability separately. A live forecast requires prepared features whose 15-minute target has not passed; delayed stations remain visible for observation and archive access.
 
 The station audit also includes `diagnosis`: no measurements in the checked
 3-hour window, measurement rows with missing foF2, foF2 older than 60 minutes,
@@ -267,3 +265,12 @@ candidate results and missed slots are not presented as production API forecasts
 GET /api/v1/forecast/history compares saved predictions to completed, qualified
 observations. Data API include_inactive=true allows historic comparisons without
 making an inactive station available for live forecasts.
+
+## Structured explanations without provider keys
+
+The production and review Compose stacks include a private `llm-service`, connected
+through `IONOSCOPE_LLM_SERVICE_URL`. Its provider keys are empty; the default is
+rule-based template explanations with no paid requests. The review publisher builds
+and smoke-tests this service along with API, Data, ML, frontend and gateway images.
+The local override `compose.llm.local.yml` uses the sibling LLM repository and reads
+its ignored `.env` only if present. No `.env` or provider key is committed or packaged.

@@ -26,3 +26,4 @@ jobs:
           for file in docker-compose.dev.yml docker-compose.prod.yml compose.review.yml; do
             docker compose --file "$file" config --quiet
           done
+          docker compose -f docker-compose.dev.yml -f compose.llm.local.yml config --quiet
