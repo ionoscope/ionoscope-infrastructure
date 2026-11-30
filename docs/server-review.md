@@ -97,3 +97,17 @@ CI validates the Compose files, tests each service, builds all images and checks
 that the LLM starts without a key and returns a template explanation before
 publishing the bundle and GHCR images. Source revisions remain explicitly pinned
 in `publish-review.yml`; source pushes require a reviewed pin update for release.
+
+Forecast explanations now receive the selected task interval for all four roles,
+the last available observation before issue time with its time offset, and a
+same-UTC-slot background when sufficient history exists. Current monitoring is
+kept separate from future predictions and archived data. The task time picker is
+available for every role. Missing observations are never replaced with invented
+future measurements.
+
+Publication also runs the pinned API and LLM test suites and frontend checks,
+then verifies the forecast-context contract for every role in the keyless LLM
+container. Paid provider checks are manual and do not run in CI. The bundle
+includes `source-revisions.txt` for tracing its exact service commits. Synthetic
+provider checks do not certify every generated statement; the interrupted
+TR169 live-data reproduction remains outside the completed verification.
