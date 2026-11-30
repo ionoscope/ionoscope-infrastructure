@@ -71,6 +71,11 @@ jobs:
           curl -fsS http://localhost:8080/ | grep -q '<app-root'
           docker compose -f compose.review.yml exec -T ml-service python -c "import json, urllib.request; assert json.load(urllib.request.urlopen('http://127.0.0.1:8002/api/v1/model-info'))['artifact_loaded']"
           test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8080/api/v1/forecast/refresh)" = 404
+          docker compose -f compose.review.yml rm -sf api
+          docker run -d --rm --network "$(basename "$PWD")_backend" --name address-holder alpine:3.20 sleep 300
+          IONOSCOPE_HTTP_PORT=8080 docker compose -f compose.review.yml up -d --wait --wait-timeout 180 --pull never api
+          curl -fsS --retry 5 --retry-delay 2 --retry-all-errors http://localhost:8080/health
+          docker rm -f address-holder
       - name: Publish downloadable server bundle
         run: |
           set -euo pipefail
