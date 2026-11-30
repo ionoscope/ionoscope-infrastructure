@@ -137,6 +137,7 @@ services:
       retries: 5
     networks:
       - backend
+      - egress
 
   api:
     image: ${IONOSCOPE_API_IMAGE:-ionoscope-api:latest}
