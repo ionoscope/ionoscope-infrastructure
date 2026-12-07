@@ -15,13 +15,14 @@ CI репозитория ionoscope-ml-service сначала проверяет
 
 ## Включение
 
-Выбрать точный sha-тег из успешного задания Tests / tabpfn. Серверу требуется
+Compose закрепляет sha-тег ML-ревизии `fbde49ec0055d229f5feaf9a8661daa67f0bb558`.
+Для обновления выбрать точный sha-тег из успешного задания Tests / tabpfn и
+переопределить IONOSCOPE_TABPFN_IMAGE. Серверу требуется
 Linux amd64, минимум 4 ГБ свободной памяти под контейнер; рекомендуется запас
 памяти для основного сервиса. Если пакет GHCR приватный, выполнить docker login
 учётной записью с read:packages. Веса и обучающий контекст уже находятся в образе.
 
 ```sh
-export IONOSCOPE_TABPFN_IMAGE=ghcr.io/ionoscope/ionoscope-ml-service-tabpfn:sha-<commit>
 docker compose -f compose.tabpfn.yml --profile tabpfn pull
 docker compose -f compose.tabpfn.yml --profile tabpfn up -d --wait --wait-timeout 360
 curl -fsS http://127.0.0.1:8004/health
