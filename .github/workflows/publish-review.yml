@@ -121,22 +121,31 @@ jobs:
             exit 0
           fi
           base_url=http://localhost:8080
-          api_url="$base_url/api/v1/forecast/history?station=TR169&limit=1"
+          api_url="$base_url/api/v1/me/defaults"
+          expect() {
+            local want=$1; shift
+            local got
+            got=$(curl -sS -o /dev/null -w '%{http_code}' "$@")
+            echo "$want <- $got $*"
+            test "$got" = "$want"
+          }
           denied=$(curl -sS -w '\n%{http_code}' "$api_url")
+          echo "denied: $denied"
           test "$denied" = $'{"detail":{"code":"unauthenticated","message":"Sign in required"}}\n401'
-          test "$(curl -sS -o /dev/null -w '%{http_code}' -X POST "$base_url/api/v1/forecast/refresh")" = 401
-          test "$(curl -sS -o /dev/null -w '%{http_code}' "$base_url/health")" = 200
-          test "$(curl -sS -o /dev/null -w '%{http_code}' "$base_url/")" = 200
+          expect 401 -X POST "$base_url/api/v1/forecast/refresh"
+          expect 200 "$base_url/health"
+          expect 200 "$base_url/"
           invite_url=$(docker compose -f compose.review.yml exec -T api python -m app.users invite ci-auth@example.com --base-url "$base_url" |
             grep -oE "$base_url/invite/[A-Za-z0-9_-]+")
           token=${invite_url##*/}
           cookie=$(curl -fsS -D - -o /dev/null -H 'Content-Type: application/json' \
             --data '{"password":"ci-test-password-123"}' "$base_url/api/v1/auth/invite/$token" |
             tr -d '\r' | awk 'tolower($1) == "set-cookie:" && $2 ~ /^ionoscope_session=/ { sub(/;.*/, "", $2); print $2 }')
-          test -n "$cookie"
-          test "$(curl -sS -o /dev/null -w '%{http_code}' -H "Cookie: $cookie" "$api_url")" = 200
-          test "$(curl -sS -o /dev/null -w '%{http_code}' -H "Cookie: $cookie" "$base_url/api/v1/auth/check")" = 204
-          test "$(curl -sS -o /dev/null -w '%{http_code}' -H "Cookie: $cookie" -X POST "$base_url/api/v1/forecast/refresh")" = 404
+          test -n "$cookie" || { echo "no session cookie after redeeming the invite"; exit 1; }
+          expect 200 -H "Cookie: $cookie" "$api_url"
+          expect 204 -H "Cookie: $cookie" "$base_url/api/v1/auth/check"
+          expect 404 -H "Cookie: $cookie" -X POST "$base_url/api/v1/forecast/refresh"
+          expect 404 "$base_url/api/v1/auth/invite/$token"
       - name: Remove deployment test stack
         if: always()
         run: docker compose -f compose.review.yml down -v
