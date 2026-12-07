@@ -9,9 +9,10 @@ docker compose up -d --pull never
 ```
 
 Open the server address on port 80. Set `IONOSCOPE_HTTP_PORT=8080` in the
-Compose environment if port 80 is occupied. Check `/health` and `/docs` on
-that address. The live collector needs outbound internet access and publishes
-forecasts once it has collected and prepared qualifying observations.
+Compose environment if port 80 is occupied. Check `/health` on that address.
+Sign in at `/login` on the HTTPS site before opening `/docs`. The live collector
+needs outbound internet access and publishes forecasts once it has collected
+and prepared qualifying observations.
 The bundle includes the built frontend and both frozen model artifacts.
 It starts with an empty forecast archive. The bundle includes the LLM service
 without provider keys: explanations use deterministic templates and make no paid
@@ -47,6 +48,43 @@ responses include observation age and daily coverage; previously cached
 forecasts gain coverage after the next successful recalculation. Request timing
 logs are under `/app/live_data/batches/<batch>/logs/collection_events.jsonl`;
 distinct GIRO start and completion times are recorded only by the new version.
+
+## Invite-only access
+
+Deploy this gateway together with the API and frontend images that support
+sign-in. The previous API image lacks `/api/v1/auth/check`, which the gateway
+requires for protected requests. Copy the updated `compose.yml` from the
+review bundle to the server before running `docker compose up -d`. Watchtower
+updates images only. The Compose file mounts the named `auth` volume at
+`/app/auth`. The API stores accounts and sessions in `/app/auth/users.db`.
+
+Run these commands from the installation directory, replacing `EMAIL` with
+the user's address:
+
+```sh
+docker compose exec api python -m app.users invite EMAIL --base-url https://iono-scope.ru
+docker compose exec api python -m app.users list
+docker compose exec api python -m app.users disable EMAIL
+docker compose exec api python -m app.users reset EMAIL --base-url https://iono-scope.ru
+```
+
+Share the one-time link printed by `invite` or `reset` directly with the user.
+Use the public HTTPS origin as `--base-url` so the browser can send the secure
+session cookie.
+
+Stop the API while backing up the auth volume so the archive includes a
+consistent set of SQLite files:
+
+```sh
+docker compose stop api
+(umask 077
+ docker compose run --rm -T --no-deps --entrypoint tar api -czf - -C /app/auth . \
+   > "ionoscope-auth-$(date -u +%Y%m%dT%H%M%SZ).tar.gz"
+)
+docker compose start api
+```
+
+Keep the archive in restricted storage. It contains account and session data.
 
 ## Automatic updates
 

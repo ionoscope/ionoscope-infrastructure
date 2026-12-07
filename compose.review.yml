@@ -148,6 +148,8 @@ services:
     labels: *autoupdate
     restart: unless-stopped
     environment:
+      IONOSCOPE_AUTH_DB_PATH: /app/auth/users.db
+      IONOSCOPE_COOKIE_SECURE: ${IONOSCOPE_COOKIE_SECURE:-true}
       IONOSCOPE_CORS_ORIGINS: ${IONOSCOPE_CORS_ORIGINS:-http://localhost:4200}
       IONOSCOPE_HISTORY_HOURS: ${IONOSCOPE_HISTORY_HOURS:-24}
       IONOSCOPE_LLM_SERVICE_URL: http://llm-service:8003
@@ -164,6 +166,7 @@ services:
       IONOSCOPE_FORECAST_EXPIRE_AFTER_MINUTES: ${IONOSCOPE_FORECAST_EXPIRE_AFTER_MINUTES:-120}
       IONOSCOPE_REQUEST_TIMEOUT_SECONDS: ${IONOSCOPE_REQUEST_TIMEOUT_SECONDS:-10}
     volumes:
+      - auth:/app/auth
       - forecast_cache:/app/forecast_cache
       - ml_shadow:/app/shadow_data:ro
     depends_on:
@@ -264,6 +267,7 @@ networks:
     internal: true
 
 volumes:
+  auth:
   ml_weekly:
   data_live:
   data_raw:
