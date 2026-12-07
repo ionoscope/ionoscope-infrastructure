@@ -146,6 +146,9 @@ jobs:
           expect 204 -H "Cookie: $cookie" "$base_url/api/v1/auth/check"
           expect 404 -H "Cookie: $cookie" -X POST "$base_url/api/v1/forecast/refresh"
           expect 404 "$base_url/api/v1/auth/invite/$token"
+      - name: Show deployment logs after a failure
+        if: failure()
+        run: docker compose -f compose.review.yml logs --no-color --tail 120 gateway api
       - name: Remove deployment test stack
         if: always()
         run: docker compose -f compose.review.yml down -v
