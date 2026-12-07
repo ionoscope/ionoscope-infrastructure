@@ -24,5 +24,6 @@ services:
     networks: [tabpfn-isolated]
 
 networks:
-  tabpfn-isolated:
-    internal: true
+  # A separate bridge keeps primary services detached and supports localhost
+  # port publishing. An internal/none network would suppress the host port.
+  tabpfn-isolated: {}
