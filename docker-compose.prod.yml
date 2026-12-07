@@ -144,6 +144,7 @@ services:
     restart: unless-stopped
     environment:
       IONOSCOPE_AUTH_DB_PATH: /app/auth/users.db
+      FORWARDED_ALLOW_IPS: "*"
       IONOSCOPE_CORS_ORIGINS: ${IONOSCOPE_CORS_ORIGINS:-http://localhost:4200}
       IONOSCOPE_HISTORY_HOURS: ${IONOSCOPE_HISTORY_HOURS:-24}
       IONOSCOPE_LLM_SERVICE_URL: http://llm-service:8003
