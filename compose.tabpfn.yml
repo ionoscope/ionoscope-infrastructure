@@ -1,7 +1,7 @@
 # Optional isolated experiment: never overrides ml-service or its image.
 services:
   tabpfn-service:
-    image: ${IONOSCOPE_TABPFN_IMAGE:?Set the sha-tagged image published by ML CI}
+    image: ${IONOSCOPE_TABPFN_IMAGE:-ghcr.io/ionoscope/ionoscope-ml-service-tabpfn:sha-fbde49ec0055d229f5feaf9a8661daa67f0bb558}
     profiles: [tabpfn]
     restart: unless-stopped
     user: "10001:10001"
