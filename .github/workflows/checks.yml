@@ -27,3 +27,5 @@ jobs:
             docker compose --file "$file" config --quiet
           done
           docker compose -f docker-compose.dev.yml -f compose.llm.local.yml config --quiet
+          IONOSCOPE_TABPFN_IMAGE=ghcr.io/ionoscope/ionoscope-ml-service-tabpfn:sha-ci docker compose -f compose.tabpfn.yml --profile tabpfn config --quiet
+          IONOSCOPE_TABPFN_IMAGE=ghcr.io/ionoscope/ionoscope-ml-service-tabpfn:sha-ci docker compose -f compose.review.yml -f compose.tabpfn.yml --profile tabpfn config --quiet
