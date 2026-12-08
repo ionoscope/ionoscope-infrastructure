@@ -274,3 +274,17 @@ rule-based template explanations with no paid requests. The review publisher bui
 and smoke-tests this service along with API, Data, ML, frontend and gateway images.
 The local override `compose.llm.local.yml` uses the sibling LLM repository and reads
 its ignored `.env` only if present. No `.env` or provider key is committed or packaged.
+
+### Personal language model keys
+
+Set `IONOSCOPE_KEY_SECRET` in the deployment's `.env` to enable encrypted personal
+DeepSeek and Polza keys in account settings. Run this command to generate a Fernet key.
+
+```sh
+python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+```
+
+Keep the secret with the protected backups of the account database. If you replace
+or lose it, users with a saved key must save that key again or delete it. An empty
+value disables saving personal keys. Accounts without a saved key continue to use
+the server's existing provider configuration.

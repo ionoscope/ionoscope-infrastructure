@@ -34,13 +34,13 @@ jobs:
         run: |
           set -euo pipefail
           git clone https://github.com/ionoscope/ionoscope-api.git api
-          git -C api checkout 0b419d54d5ec0bbcb8a441650399f25edb2f13fe
+          git -C api checkout d53389fafa056012774add64558c3bbc69776ce3
           git clone https://github.com/ionoscope/ionoscope-data.git data
           git -C data checkout cd2f3271c0e460eb6b158c8dd45a3fb7e6e3a54d
           git clone https://github.com/ionoscope/ionoscope-ml-service.git ml
           git -C ml checkout fe1f7623be1ed9bb83c68fe4c05daf0e13d55388
           git clone https://github.com/ionoscope/ionoscope-frontend.git frontend
-          git -C frontend checkout c3b411e4a25eb2d71c7bb69ae4ebe8e97b4bd253
+          git -C frontend checkout 80200c2d4f9aded27e343ca5d4bbc93ca93fc00b
           git clone https://github.com/ionoscope/ionoscope-llm-service.git llm
           git -C llm checkout 96d1c869ab99b9a5995ade8fde7e0e320247d0d2
       - name: Test pinned API and LLM sources without provider keys
