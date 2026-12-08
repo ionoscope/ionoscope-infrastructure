@@ -40,7 +40,7 @@ jobs:
           git clone https://github.com/ionoscope/ionoscope-ml-service.git ml
           git -C ml checkout fe1f7623be1ed9bb83c68fe4c05daf0e13d55388
           git clone https://github.com/ionoscope/ionoscope-frontend.git frontend
-          git -C frontend checkout 1e9ef9fd4cfe42cf13afcdde0f402dbbc817c0bb
+          git -C frontend checkout 69469aa820a3dca76bd7cdf98c25db3d8cfe30d4
           git clone https://github.com/ionoscope/ionoscope-llm-service.git llm
           git -C llm checkout 96d1c869ab99b9a5995ade8fde7e0e320247d0d2
       - name: Test pinned API and LLM sources without provider keys
